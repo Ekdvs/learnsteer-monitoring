@@ -1,1 +1,86 @@
 
+
+name: LearnSteer Monitoring CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "prometheus/**"
+      - "grafana/**"
+      - ".github/workflows/deploy.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learnsteer-monitoring-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build Docker Images and Deploy to Render
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Prometheus
+        uses: docker/build-push-action@v6
+        with:
+          context: ./prometheus
+          file: ./prometheus/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/learnsteer-prometheus:latest
+            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/learnsteer-prometheus:${{ github.sha }}
+          cache-from: type=gha,scope=prometheus
+          cache-to: type=gha,mode=max,scope=prometheus
+
+      - name: Build and push Grafana
+        uses: docker/build-push-action@v6
+        with:
+          context: ./grafana
+          file: ./grafana/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/learnsteer-grafana:latest
+            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/learnsteer-grafana:${{ github.sha }}
+          cache-from: type=gha,scope=grafana
+          cache-to: type=gha,mode=max,scope=grafana
+
+      - name: Deploy Prometheus to Render
+        env:
+          RENDER_PROMETHEUS_DEPLOY_HOOK: ${{ secrets.RENDER_PROMETHEUS_DEPLOY_HOOK }}
+        run: |
+          test -n "$RENDER_PROMETHEUS_DEPLOY_HOOK"
+          curl --fail --show-error --silent \
+            --request POST \
+            "$RENDER_PROMETHEUS_DEPLOY_HOOK"
+
+      - name: Deploy Grafana to Render
+        env:
+          RENDER_GRAFANA_DEPLOY_HOOK: ${{ secrets.RENDER_GRAFANA_DEPLOY_HOOK }}
+        run: |
+          test -n "$RENDER_GRAFANA_DEPLOY_HOOK"
+          curl --fail --show-error --silent \
+            --request POST \
+            "$RENDER_GRAFANA_DEPLOY_HOOK"
+
+      - name: Deployment complete
+        run: echo "Prometheus and Grafana deployment triggered successfully."
