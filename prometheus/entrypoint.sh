@@ -1,4 +1,3 @@
-
 #!/bin/sh
 set -eu
 
@@ -6,6 +5,8 @@ if [ -z "${METRICS_TOKEN:-}" ]; then
   echo "ERROR: METRICS_TOKEN is missing"
   exit 1
 fi
+
+mkdir -p /etc/prometheus/secrets
 
 printf '%s' "$METRICS_TOKEN" \
   > /etc/prometheus/secrets/metrics_token
