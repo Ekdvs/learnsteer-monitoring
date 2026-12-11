@@ -7,6 +7,7 @@ ENV GF_ANALYTICS_REPORTING_ENABLED=false
 ENV GF_SERVER_HTTP_ADDR=0.0.0.0
 ENV GF_SERVER_HTTP_PORT=3000
 ENV GF_USERS_ALLOW_SIGN_UP=false
+ENV ALERT_EMAIL=ekdvsampath@gmail.com
 
 COPY provisioning/ /etc/grafana/provisioning/
 COPY dashboards/ /var/lib/grafana/dashboards/
