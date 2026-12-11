@@ -1,0 +1,42 @@
+apiVersion: 1
+muteTimes:
+- orgId: 1
+  name: quiet-hours
+  time_intervals:
+  - times:
+    - start_time: '22:00'
+      end_time: '24:00'
+    - start_time: 00:00
+      end_time: 06:00
+    location: Asia/Colombo
+policies:
+- orgId: 1
+  receiver: warning-team
+  group_by:
+  - alertname
+  - severity
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+  - receiver: critical-oncall
+    object_matchers:
+    - - severity
+      - '='
+      - critical
+    group_wait: 10s
+    repeat_interval: 1h
+  - receiver: warning-team
+    object_matchers:
+    - - severity
+      - '='
+      - warning
+    repeat_interval: 6h
+  - receiver: warning-team
+    object_matchers:
+    - - severity
+      - '='
+      - info
+    mute_time_intervals:
+    - quiet-hours
+    repeat_interval: 12h

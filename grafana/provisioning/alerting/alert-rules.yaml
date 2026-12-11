@@ -1,0 +1,892 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: learnsteer-api
+  folder: LearnSteer
+  interval: 1m
+  rules:
+  - uid: ls-backend-down
+    title: Backend is down
+    condition: C
+    for: 1m
+    noDataState: Alerting
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: min(up{job="learnsteer-api"})
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: LearnSteer API cannot be scraped
+      description: Prometheus has failed to scrape job learnsteer-api for over 1 minute.
+      dashboardUid: learnsteer-overview
+      panelId: '6'
+    labels:
+      severity: critical
+      service: learnsteer-api
+  - uid: ls-5xx-critical
+    title: 5xx error rate critical
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * sum(rate(learnsteer_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(learnsteer_http_requests_total[5m])), 1e-9)
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 5
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: 5xx error rate is {{ printf "%.1f" $values.B.Value }}%
+      description: More than 5% of requests are failing with HTTP 5xx for 5 minutes.
+      dashboardUid: learnsteer-overview
+      panelId: '2'
+    labels:
+      severity: critical
+      service: learnsteer-api
+  - uid: ls-5xx-warning
+    title: 5xx error rate elevated
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * sum(rate(learnsteer_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(learnsteer_http_requests_total[5m])), 1e-9)
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 1
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: 5xx error rate is {{ printf "%.1f" $values.B.Value }}%
+      description: More than 1% of requests have failed with HTTP 5xx for 10 minutes.
+      dashboardUid: learnsteer-overview
+      panelId: '2'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-p95-critical
+    title: p95 latency critical
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: histogram_quantile(0.95, sum by (le) (rate(learnsteer_http_request_duration_seconds_bucket[5m])))
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 1.5
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: p95 latency is {{ printf "%.2f" $values.B.Value }}s
+      description: p95 request latency has been above 1.5s for 5 minutes.
+      dashboardUid: learnsteer-overview
+      panelId: '4'
+    labels:
+      severity: critical
+      service: learnsteer-api
+  - uid: ls-p95-warning
+    title: p95 latency elevated
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: histogram_quantile(0.95, sum by (le) (rate(learnsteer_http_request_duration_seconds_bucket[5m])))
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.5
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: p95 latency is {{ printf "%.2f" $values.B.Value }}s
+      description: p95 request latency has been above 500ms for 10 minutes.
+      dashboardUid: learnsteer-overview
+      panelId: '4'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-db-pool-critical
+    title: DB pool nearly exhausted
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * sum(go_sql_open_connections) / clamp_min(sum(go_sql_max_open_connections), 1)
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 90
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: DB pool at {{ printf "%.0f" $values.B.Value }}%
+      description: Open SQL connections exceed 90% of the configured maximum.
+      dashboardUid: learnsteer-overview
+      panelId: '10'
+    labels:
+      severity: critical
+      service: learnsteer-api
+  - uid: ls-db-pool-warning
+    title: DB pool usage high
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * sum(go_sql_open_connections) / clamp_min(sum(go_sql_max_open_connections), 1)
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 70
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: DB pool at {{ printf "%.0f" $values.B.Value }}%
+      description: Open SQL connections exceed 70% of the configured maximum.
+      dashboardUid: learnsteer-overview
+      panelId: '10'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-db-wait
+    title: Requests waiting for DB connections
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum(rate(go_sql_wait_duration_seconds_total[5m]))
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.1
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: Requests are blocking on the DB pool
+      description: More than 100ms/s is spent waiting for a free connection. Raise max open connections or find slow queries.
+      dashboardUid: learnsteer-overview
+      panelId: '11'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-cpu-high
+    title: Process CPU high
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * sum(rate(process_cpu_seconds_total{job="learnsteer-api"}[5m]))
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 80
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: CPU at {{ printf "%.0f" $values.B.Value }}% of one core
+      description: Backend CPU has been above 80% of a core for 10 minutes.
+      dashboardUid: learnsteer-overview
+      panelId: '9'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-heap-high
+    title: Heap memory high
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max(go_memstats_heap_alloc_bytes{job="learnsteer-api"})
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 800000000
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: Go heap above 800 MB
+      description: Heap allocation has stayed above 800 MB. Adjust the threshold to your instance size.
+      dashboardUid: learnsteer-overview
+      panelId: '8'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-goroutine-leak
+    title: Goroutine count surging
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max(go_goroutines{job="learnsteer-api"})
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 2000
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: Goroutines above 2000
+      description: 'Possible goroutine leak: count has stayed above 2000 for 10 minutes.'
+      dashboardUid: learnsteer-overview
+      panelId: '7'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-gc-pause
+    title: GC pauses long
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: rate(go_gc_duration_seconds_sum[5m]) / clamp_min(rate(go_gc_duration_seconds_count[5m]), 1e-9)
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.05
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: Average GC pause above 50ms
+      description: Garbage collection pauses are impacting latency.
+      dashboardUid: learnsteer-overview
+      panelId: '27'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-in-flight
+    title: Too many in-flight requests
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max(learnsteer_http_requests_in_flight)
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 100
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: More than 100 concurrent requests
+      description: Requests are piling up; the backend may be saturated.
+      dashboardUid: learnsteer-overview
+      panelId: '5'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-restart
+    title: Backend restarted
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: changes(process_start_time_seconds{job="learnsteer-api"}[10m])
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: Backend process restarted
+      description: The learnsteer-api process restarted in the last 10 minutes (crash or deploy).
+      dashboardUid: learnsteer-overview
+      panelId: '12'
+    labels:
+      severity: warning
+      service: learnsteer-api
+  - uid: ls-no-traffic
+    title: No incoming traffic
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum(rate(learnsteer_http_requests_total[5m]))
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 0.001
+        datasource:
+          type: __expr__
+          uid: __expr__
+    annotations:
+      summary: No traffic for 15 minutes
+      description: The API received no requests for 15 minutes. May be normal off-hours; routed to the quiet-hours policy.
+      dashboardUid: learnsteer-overview
+      panelId: '1'
+    labels:
+      severity: info
+      service: learnsteer-api
