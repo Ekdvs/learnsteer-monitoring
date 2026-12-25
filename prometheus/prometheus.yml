@@ -1,4 +1,3 @@
-
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -9,11 +8,9 @@ scrape_configs:
     metrics_path: /metrics
     scrape_interval: 15s
     scrape_timeout: 10s
-
     authorization:
       type: Bearer
       credentials_file: /etc/prometheus/secrets/metrics_token
-
     static_configs:
       - targets:
           - lsapi-1ba493.sasnaka.org

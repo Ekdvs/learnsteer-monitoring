@@ -116,7 +116,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: 5xx error rate is {{ printf "%.1f" $values.B.Value }}%
+      summary: 5xx error rate is {{ printf "%.1f" $$values.B.Value }}%
       description: More than 5% of requests are failing with HTTP 5xx for 5 minutes.
       dashboardUid: learnsteer-overview
       panelId: '2'
@@ -175,7 +175,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: 5xx error rate is {{ printf "%.1f" $values.B.Value }}%
+      summary: 5xx error rate is {{ printf "%.1f" $$values.B.Value }}%
       description: More than 1% of requests have failed with HTTP 5xx for 10 minutes.
       dashboardUid: learnsteer-overview
       panelId: '2'
@@ -234,7 +234,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: p95 latency is {{ printf "%.2f" $values.B.Value }}s
+      summary: p95 latency is {{ printf "%.2f" $$values.B.Value }}s
       description: p95 request latency has been above 1.5s for 5 minutes.
       dashboardUid: learnsteer-overview
       panelId: '4'
@@ -293,7 +293,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: p95 latency is {{ printf "%.2f" $values.B.Value }}s
+      summary: p95 latency is {{ printf "%.2f" $$values.B.Value }}s
       description: p95 request latency has been above 500ms for 10 minutes.
       dashboardUid: learnsteer-overview
       panelId: '4'
@@ -352,7 +352,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: DB pool at {{ printf "%.0f" $values.B.Value }}%
+      summary: DB pool at {{ printf "%.0f" $$values.B.Value }}%
       description: Open SQL connections exceed 90% of the configured maximum.
       dashboardUid: learnsteer-overview
       panelId: '10'
@@ -411,7 +411,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: DB pool at {{ printf "%.0f" $values.B.Value }}%
+      summary: DB pool at {{ printf "%.0f" $$values.B.Value }}%
       description: Open SQL connections exceed 70% of the configured maximum.
       dashboardUid: learnsteer-overview
       panelId: '10'
@@ -529,7 +529,7 @@ groups:
           type: __expr__
           uid: __expr__
     annotations:
-      summary: CPU at {{ printf "%.0f" $values.B.Value }}% of one core
+      summary: CPU at {{ printf "%.0f" $$values.B.Value }}% of one core
       description: Backend CPU has been above 80% of a core for 10 minutes.
       dashboardUid: learnsteer-overview
       panelId: '9'

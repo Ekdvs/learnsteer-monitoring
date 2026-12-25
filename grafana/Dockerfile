@@ -1,4 +1,3 @@
-
 FROM grafana/grafana:12.2.0
 
 ENV GF_AUTH_ANONYMOUS_ENABLED=false

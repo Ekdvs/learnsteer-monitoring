@@ -209,7 +209,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "100 * sum(rate(learnsteer_http_requests_total{route=~\"$route\",status=~\"5..\"}[$__rate_interval])) / clamp_min(sum(rate(learnsteer_http_requests_total{route=~\"$route\"}[$__rate_interval])), 1e-9)",
+          "expr": "100 * (sum(rate(learnsteer_http_requests_total{route=~\"$route\",status=~\"5..\"}[$__rate_interval])) or vector(0)) / clamp_min(sum(rate(learnsteer_http_requests_total{route=~\"$route\"}[$__rate_interval])), 1e-9)",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -283,7 +283,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "100 * (1 - sum(increase(learnsteer_http_requests_total{route=~\"$route\",status=~\"5..\"}[$__range])) / clamp_min(sum(increase(learnsteer_http_requests_total{route=~\"$route\"}[$__range])), 1))",
+          "expr": "100 * (1 - (sum(increase(learnsteer_http_requests_total{route=~\"$route\",status=~\"5..\"}[$__range])) or vector(0)) / clamp_min(sum(increase(learnsteer_http_requests_total{route=~\"$route\"}[$__range])), 1))",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -1038,7 +1038,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "clamp(100 * (1 - (sum(increase(learnsteer_http_requests_total{route=~\"$route\",status=~\"5..\"}[$__range])) / clamp_min(sum(increase(learnsteer_http_requests_total{route=~\"$route\"}[$__range])), 1)) / 0.001), 0, 100)",
+          "expr": "clamp(100 * (1 - ((sum(increase(learnsteer_http_requests_total{route=~\"$route\",status=~\"5..\"}[$__range])) or vector(0)) / clamp_min(sum(increase(learnsteer_http_requests_total{route=~\"$route\"}[$__range])), 1)) / 0.001), 0, 100)",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
